@@ -44,7 +44,7 @@ class PromptComposer
             $this->library->render($system['intro'], $variables),
             $system['rules_heading']."\n".$rules,
             $this->library->render($system['facts'], $variables),
-            $this->uiContext($conversation),
+            $this->uiContext($salon, $conversation),
         ]);
     }
 
@@ -79,7 +79,7 @@ class PromptComposer
      * Tells the model what the guest is looking at, per the scene-aware rules
      * of the product spec. Names come from the database, never the guest.
      */
-    private function uiContext(Conversation $conversation): string
+    private function uiContext(Salon $salon, Conversation $conversation): string
     {
         $scene = in_array($conversation->current_scene, Conversation::SCENES, true) ? $conversation->current_scene : 'home';
         $service = $conversation->selectedService;
@@ -95,6 +95,7 @@ class PromptComposer
             $this->library->render($labels['service'], ['value' => $service ? "{$service->name} (slug: {$service->slug})" : $none]),
             $this->library->render($labels['stylist'], ['value' => $stylist ? "{$stylist->name} (slug: {$stylist->slug})" : $none]),
             $this->library->render($labels['facility'], ['value' => $conversation->selectedFacility?->title ?? $none]),
+            $this->library->render($labels['catalog'], ['value' => $salon->services()->where('is_active', true)->orderBy('sort_order')->get()->map(fn ($item) => "{$item->translatedName($conversation->locale)} ({$item->slug})")->implode(', ') ?: $none]),
         ];
 
         $draft = $conversation->appointment_state;

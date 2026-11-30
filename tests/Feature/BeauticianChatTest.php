@@ -331,6 +331,18 @@ class BeauticianChatTest extends TestCase
         $this->assertStringNotContainsString('+6281234', $prompt);
     }
 
+    public function test_the_beautician_knows_the_real_service_names_without_a_tool_call(): void
+    {
+        $this->salon->services()->create(['name' => 'Hidden Item', 'slug' => 'hidden-item', 'category' => 'hair', 'price' => 1450000, 'duration_minutes' => 180, 'cautions' => ['peroxide'], 'tags' => ['signature'], 'is_active' => false]);
+        $this->fakeReply();
+
+        $this->postJson('/demo/beautician/message', ['guest_token' => $this->startConversation(), 'message' => 'What do you offer?'])->assertOk();
+
+        $prompt = $this->systemPromptOfLastRequest();
+        $this->assertStringContainsString('Services (use these names and slugs): Balayage (balayage)', $prompt);
+        $this->assertStringNotContainsString('Hidden Item', $prompt);
+    }
+
     public function test_unknown_items_and_invalid_scenes_are_not_trusted(): void
     {
         $this->fakeReply();
