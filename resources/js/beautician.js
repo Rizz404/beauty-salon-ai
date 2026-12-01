@@ -7,6 +7,7 @@
  */
 import { getJson, postJson } from './shared/api.js';
 import { renderChatText } from './shared/chat-text.js';
+import { aiState } from './shared/ai-state.js';
 import { escapeHtml } from './shared/dom.js';
 
 function initBeautician() {
@@ -688,6 +689,7 @@ function initBeautician() {
         window.salonSound?.play('sent');
         scrollToBottom();
         setBusy(true);
+        const endThinking = aiState.track('thinking');
 
         try {
             const data = await api(config.messageUrl, { guest_token: guestToken, message: text, ...uiContext() });
@@ -701,6 +703,7 @@ function initBeautician() {
         } catch (err) {
             messagesEl.appendChild(errorCard(text, err));
         } finally {
+            endThinking();
             setBusy(false);
             scrollToBottom();
         }
