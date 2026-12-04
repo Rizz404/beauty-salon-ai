@@ -6,7 +6,7 @@
         "stylist": "Selected stylist: {value}",
         "facility": "Selected facility: {value}",
         "appointment_draft": "Appointment draft on screen: {value}",
-        "catalog": "Services (use these names and slugs): {value}",
+        "catalog": "Services (use these names and slugs; when the guest asks which services exist, name them from this list in the reply, in any language, not only their categories): {value}",
         "guidance": "Scene guidance: {value}",
         "none": "none"
     },

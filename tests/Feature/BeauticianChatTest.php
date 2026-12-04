@@ -339,7 +339,7 @@ class BeauticianChatTest extends TestCase
         $this->postJson('/demo/beautician/message', ['guest_token' => $this->startConversation(), 'message' => 'What do you offer?'])->assertOk();
 
         $prompt = $this->systemPromptOfLastRequest();
-        $this->assertStringContainsString('Services (use these names and slugs): Balayage (balayage)', $prompt);
+        $this->assertStringContainsString('Services (use these names and slugs; when the guest asks which services exist, name them from this list in the reply, in any language, not only their categories): Balayage (balayage)', $prompt);
         $this->assertStringNotContainsString('Hidden Item', $prompt);
     }
 
