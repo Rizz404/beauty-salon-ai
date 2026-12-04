@@ -98,6 +98,13 @@ class AdminAccessTest extends TestCase
 
         $this->assertSame(Appointment::STATUS_CANCELLED, $appointment->fresh()->status);
         $this->assertSame(0, StylistSlot::where('is_booked', true)->count());
+
+        $this->actingAs($this->staff)
+            ->patch(route('admin.appointments.status', $appointment), ['status' => 'confirmed'])
+            ->assertSessionHasErrors('status');
+
+        $this->assertSame(Appointment::STATUS_CANCELLED, $appointment->fresh()->status);
+        $this->assertSame(0, StylistSlot::where('is_booked', true)->count());
     }
 
     public function test_staff_cannot_open_or_answer_another_salons_handover(): void
