@@ -5,6 +5,7 @@ namespace App\Modules\Appointment\Actions;
 use App\Models\Appointment;
 use App\Models\Service;
 use App\Modules\Appointment\Support\StylistAvailability;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Confirms or cancels an appointment request. Cancelling gives the stylist's
@@ -16,6 +17,11 @@ class ChangeAppointmentStatus
 
     public function handle(Appointment $appointment, string $status): Appointment
     {
+        // Its slot was given back on cancel; reopening would hold nothing and let the slot be sold twice.
+        if ($appointment->status === Appointment::STATUS_CANCELLED && $status !== Appointment::STATUS_CANCELLED) {
+            throw ValidationException::withMessages(['status' => 'A cancelled appointment cannot be reopened. Create a new request to check capacity again.']);
+        }
+
         if ($status === Appointment::STATUS_CANCELLED && $appointment->status !== Appointment::STATUS_CANCELLED) {
             $this->releaseTime($appointment);
         }
